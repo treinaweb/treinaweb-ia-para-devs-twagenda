@@ -41,6 +41,8 @@ export const { handlers, signIn, signOut, auth } = (NextAuth as any)({
             id: provider.id.toString(),
             email: provider.email,
             name: provider.name,
+            businessName: provider.businessName,
+            publicUrl: provider.publicUrl,
           }
         } catch (error) {
           if (error instanceof ZodError) {
@@ -59,5 +61,25 @@ export const { handlers, signIn, signOut, auth } = (NextAuth as any)({
   },
   session: {
     strategy: "jwt",
+  },
+  callbacks: {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    async jwt({ token, user }: any) {
+      if (user) {
+        token.id = user.id
+        token.businessName = user.businessName
+        token.publicUrl = user.publicUrl
+      }
+      return token
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    async session({ session, token }: any) {
+      if (token) {
+        session.user.id = token.id as string
+        session.user.businessName = token.businessName as string
+        session.user.publicUrl = token.publicUrl as string
+      }
+      return session
+    },
   },
 })

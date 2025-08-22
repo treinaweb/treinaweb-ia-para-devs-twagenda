@@ -45,3 +45,29 @@ export function cleanPhoneNumber(value: string): string {
   // Remove todos os caracteres não numéricos
   return value.replace(/\D/g, '')
 }
+
+// Funções para formatação de serviços
+export function formatPrice(value: number): string {
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  }).format(value)
+}
+
+export function formatDuration(minutes: number): string {
+  if (minutes < 60) {
+    return `${minutes}min`
+  }
+  const hours = Math.floor(minutes / 60)
+  const remainingMinutes = minutes % 60
+  if (remainingMinutes === 0) {
+    return `${hours}h`
+  }
+  return `${hours}h ${remainingMinutes}min`
+}
+
+export function truncateDescription(text: string | null, maxLength: number = 120): string | null {
+  if (!text) return null
+  if (text.length <= maxLength) return text
+  return text.substring(0, maxLength) + '...'
+}

@@ -2,17 +2,49 @@ import { auth } from "@/auth"
 import { redirect } from "next/navigation"
 import { SignOutButton } from "@/components/sign-out-button"
 import { ReactNode } from "react"
+import Link from "next/link"
 
 interface DashboardLayoutProps {
   children: ReactNode
   title?: string
   subtitle?: string
+  currentPath?: string
+}
+
+function Navigation({ currentPath }: { currentPath?: string }) {
+  const navigation = [
+    { name: 'Dashboard', href: '/dashboard', current: currentPath === '/dashboard' },
+    { name: 'Serviços', href: '/dashboard/services', current: currentPath === '/dashboard/services' },
+  ]
+
+  return (
+    <nav className="bg-white border-b border-gray-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex space-x-8">
+          {navigation.map((item) => (
+            <Link
+              key={item.name}
+              href={item.href}
+              className={`${
+                item.current
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
+            >
+              {item.name}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </nav>
+  )
 }
 
 export async function DashboardLayout({ 
   children, 
   title = "Dashboard",
-  subtitle 
+  subtitle,
+  currentPath
 }: DashboardLayoutProps) {
   const session = await auth()
 
@@ -40,6 +72,8 @@ export async function DashboardLayout({
           </div>
         </div>
       </header>
+
+      <Navigation currentPath={currentPath} />
 
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
         <div className="px-4 py-6 sm:px-0">

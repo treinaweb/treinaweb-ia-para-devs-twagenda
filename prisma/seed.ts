@@ -1,0 +1,95 @@
+import { PrismaClient } from '@prisma/client'
+import { hashPassword } from '../src/lib/auth/password'
+
+const prisma = new PrismaClient()
+
+async function main() {
+  // Verificar se já existe um provider de teste
+  let testProvider = await prisma.provider.findFirst({
+    where: { email: 'test@example.com' }
+  })
+
+  if (!testProvider) {
+    // Criar um provider de teste
+    const hashedPassword = await hashPassword('123456')
+    testProvider = await prisma.provider.create({
+      data: {
+        name: 'João Silva',
+        businessName: 'Barbearia do João',
+        publicUrl: 'barbearia-joao',
+        email: 'test@example.com',
+        password: hashedPassword,
+        phone: '(11) 99999-9999',
+        address: 'Rua das Flores, 123 - São Paulo, SP',
+      }
+    })
+    console.log('Provider de teste criado:', testProvider)
+  }
+
+  // Verificar se já existem serviços para este provider
+  const existingServices = await prisma.service.findMany({
+    where: { providerId: testProvider.id }
+  })
+
+  if (existingServices.length === 0) {
+    // Criar serviços de exemplo
+    const services = await prisma.service.createMany({
+      data: [
+        {
+          name: 'Corte de Cabelo Masculino',
+          description: 'Corte de cabelo tradicional com acabamento personalizado. Inclui lavagem e finalização.',
+          durationMinutes: 45,
+          price: 35.00,
+          isActive: true,
+          providerId: testProvider.id,
+        },
+        {
+          name: 'Barba e Bigode',
+          description: 'Aparar e modelar barba e bigode com navalha e tesoura profissional.',
+          durationMinutes: 30,
+          price: 25.00,
+          isActive: true,
+          providerId: testProvider.id,
+        },
+        {
+          name: 'Corte + Barba',
+          description: 'Pacote completo com corte de cabelo e barba. Melhor custo-benefício!',
+          durationMinutes: 75,
+          price: 55.00,
+          isActive: true,
+          providerId: testProvider.id,
+        },
+        {
+          name: 'Tratamento Capilar',
+          description: 'Tratamento hidratante para cabelos ressecados e danificados. Inclui massagem relaxante.',
+          durationMinutes: 60,
+          price: 45.00,
+          isActive: false,
+          providerId: testProvider.id,
+        },
+        {
+          name: 'Corte Infantil',
+          description: 'Corte especial para crianças até 12 anos com desconto especial.',
+          durationMinutes: 30,
+          price: 20.00,
+          isActive: true,
+          providerId: testProvider.id,
+        }
+      ]
+    })
+    console.log('Serviços de exemplo criados:', services)
+  } else {
+    console.log('Serviços já existem para este provider')
+  }
+
+  console.log('Seed finalizado!')
+}
+
+main()
+  .catch((e) => {
+    console.error(e)
+    process.exit(1)
+  })
+  .finally(async () => {
+    await prisma.$disconnect()
+  })
