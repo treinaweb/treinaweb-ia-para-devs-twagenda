@@ -4,9 +4,9 @@ import { updateServiceSchema } from "@/lib/validations/service"
 import { NextRequest, NextResponse } from "next/server"
 
 interface RouteParams {
-  params: {
+  params: Promise<{
     id: string
-  }
+  }>
 }
 
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
@@ -20,7 +20,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       )
     }
 
-    const serviceId = parseInt(params.id)
+    const { id } = await params
+    const serviceId = parseInt(id)
     
     if (isNaN(serviceId)) {
       return NextResponse.json(

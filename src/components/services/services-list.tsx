@@ -1,6 +1,7 @@
 "use client"
 
 import { ServiceCard } from "@/components/services/service-card"
+import { CreateServiceModal } from "@/components/services/create-service-modal"
 import { Button } from "@/components/ui/button"
 import { useEffect, useState } from "react"
 import { Plus, ClipboardList, AlertCircle } from "lucide-react"
@@ -18,6 +19,7 @@ export function ServicesList() {
   const [services, setServices] = useState<Service[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
 
   const handleToggleActive = (serviceId: number, newStatus: boolean) => {
     setServices(prevServices => 
@@ -37,6 +39,10 @@ export function ServicesList() {
           : service
       )
     )
+  }
+
+  const handleServiceCreated = (newService: Service) => {
+    setServices(prevServices => [newService, ...prevServices])
   }
 
   useEffect(() => {
@@ -69,7 +75,10 @@ export function ServicesList() {
             <h2 className="text-2xl font-bold text-gray-900">Seus Serviços</h2>
             <p className="text-gray-600 mt-1">Carregando...</p>
           </div>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white" disabled>
+          <Button 
+            className="bg-blue-600 hover:bg-blue-700 text-white" 
+            onClick={() => setIsCreateModalOpen(true)}
+          >
             <Plus className="w-4 h-4 mr-2" />
             Novo Serviço
           </Button>
@@ -98,7 +107,10 @@ export function ServicesList() {
             <h2 className="text-2xl font-bold text-gray-900">Seus Serviços</h2>
             <p className="text-red-600 mt-1">{error}</p>
           </div>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+          <Button 
+            className="bg-blue-600 hover:bg-blue-700 text-white"
+            onClick={() => setIsCreateModalOpen(true)}
+          >
             <Plus className="w-4 h-4 mr-2" />
             Novo Serviço
           </Button>
@@ -137,7 +149,10 @@ export function ServicesList() {
             }
           </p>
         </div>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+        <Button 
+          className="bg-blue-600 hover:bg-blue-700 text-white"
+          onClick={() => setIsCreateModalOpen(true)}
+        >
           <Plus className="w-4 h-4 mr-2" />
           Novo Serviço
         </Button>
@@ -153,7 +168,10 @@ export function ServicesList() {
               Comece criando seu primeiro serviço para que os clientes possam fazer agendamentos.
             </p>
             <div className="mt-6">
-              <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+              <Button 
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+                onClick={() => setIsCreateModalOpen(true)}
+              >
                 <Plus className="w-4 h-4 mr-2" />
                 Criar Primeiro Serviço
               </Button>
@@ -177,6 +195,12 @@ export function ServicesList() {
           ))}
         </div>
       )}
+
+      <CreateServiceModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onServiceCreated={handleServiceCreated}
+      />
     </div>
   )
 }
