@@ -82,6 +82,88 @@ async function main() {
     console.log('Serviços já existem para este provider')
   }
 
+  // Verificar se já existem horários para este provider
+  const existingSchedules = await prisma.schedule.findMany({
+    where: { providerId: testProvider.id }
+  })
+
+  if (existingSchedules.length === 0) {
+    // Criar horários de exemplo
+    const schedules = await prisma.schedule.createMany({
+      data: [
+        {
+          dayOfWeek: 'Monday',
+          startTime: '08:00',
+          endTime: '12:00',
+          providerId: testProvider.id,
+        },
+        {
+          dayOfWeek: 'Monday',
+          startTime: '14:00',
+          endTime: '18:00',
+          providerId: testProvider.id,
+        },
+        {
+          dayOfWeek: 'Tuesday',
+          startTime: '08:00',
+          endTime: '12:00',
+          providerId: testProvider.id,
+        },
+        {
+          dayOfWeek: 'Tuesday',
+          startTime: '14:00',
+          endTime: '18:00',
+          providerId: testProvider.id,
+        },
+        {
+          dayOfWeek: 'Wednesday',
+          startTime: '08:00',
+          endTime: '12:00',
+          providerId: testProvider.id,
+        },
+        {
+          dayOfWeek: 'Wednesday',
+          startTime: '14:00',
+          endTime: '18:00',
+          providerId: testProvider.id,
+        },
+        {
+          dayOfWeek: 'Thursday',
+          startTime: '08:00',
+          endTime: '12:00',
+          providerId: testProvider.id,
+        },
+        {
+          dayOfWeek: 'Thursday',
+          startTime: '14:00',
+          endTime: '18:00',
+          providerId: testProvider.id,
+        },
+        {
+          dayOfWeek: 'Friday',
+          startTime: '08:00',
+          endTime: '12:00',
+          providerId: testProvider.id,
+        },
+        {
+          dayOfWeek: 'Friday',
+          startTime: '14:00',
+          endTime: '18:00',
+          providerId: testProvider.id,
+        },
+        {
+          dayOfWeek: 'Saturday',
+          startTime: '08:00',
+          endTime: '16:00',
+          providerId: testProvider.id,
+        }
+      ]
+    })
+    console.log('Horários de exemplo criados:', schedules)
+  } else {
+    console.log('Horários já existem para este provider')
+  }
+
   console.log('Seed finalizado!')
 }
 

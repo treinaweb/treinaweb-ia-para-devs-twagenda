@@ -15,6 +15,7 @@ function Navigation({ currentPath }: { currentPath?: string }) {
   const navigation = [
     { name: 'Dashboard', href: '/dashboard', current: currentPath === '/dashboard' },
     { name: 'Serviços', href: '/dashboard/services', current: currentPath === '/dashboard/services' },
+    { name: 'Disponibilidade', href: '/dashboard/schedule', current: currentPath === '/dashboard/schedule' },
   ]
 
   return (
