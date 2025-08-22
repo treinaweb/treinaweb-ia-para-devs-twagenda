@@ -1,0 +1,87 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Provider {
+  id           Int      @id @default(autoincrement())
+  name         String
+  businessName String   @map("business_name")
+  publicUrl    String   @unique @map("public_url")
+  email        String   @unique
+  phone        String
+  address      String
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relacionamentos futuros
+  services     Service[]
+  schedules    Schedule[]
+  appointments Appointment[]
+
+  @@map("providers")
+}
+
+model Service {
+  id              Int      @id @default(autoincrement())
+  name            String
+  description     String?
+  durationMinutes Int      @map("duration_minutes")
+  price           Float
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  providerId Int      @map("provider_id")
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  appointments Appointment[]
+
+  @@map("services")
+}
+
+model Schedule {
+  id        Int      @id @default(autoincrement())
+  dayOfWeek String   @map("day_of_week") // Monday, Tuesday, etc.
+  startTime String   @map("start_time") // "09:00"
+  endTime   String   @map("end_time") // "18:00"
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  providerId Int      @map("provider_id")
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  appointments Appointment[]
+
+  @@map("schedules")
+}
+
+model Appointment {
+  id          Int      @id @default(autoincrement())
+  date        DateTime
+  time        String
+  status      String   @default("scheduled") // scheduled, completed, canceled, no_show
+  clientName  String   @map("client_name")
+  clientEmail String   @map("client_email")
+  clientPhone String   @map("client_phone")
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  providerId Int  @map("provider_id")
+  serviceId  Int  @map("service_id")
+  scheduleId Int? @map("schedule_id")
+
+  provider Provider  @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  service  Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  schedule Schedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+
+  @@map("appointments")
+}
