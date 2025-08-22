@@ -10,7 +10,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "react-toastify";
 import { revalidateConfig } from "@/lib/actions/revalidate";
-import { Lock } from "lucide-react";
 
 interface ProviderConfig {
   id: number;
@@ -105,121 +104,90 @@ export default function ConfigForm() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Formulário de Configurações */}
-        <div className="bg-white shadow-sm rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-6">
-            Informações Básicas
-          </h2>
-          
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <div>
-              <Label htmlFor="name">Nome Completo</Label>
-              <Input
-                id="name"
-                type="text"
-                {...register("name")}
-                className={errors.name ? "border-red-500" : ""}
-              />
-              {errors.name && (
-                <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
-              )}
-            </div>
-
-            <div>
-              <Label htmlFor="businessName">Nome do Negócio</Label>
-              <Input
-                id="businessName"
-                type="text"
-                {...register("businessName")}
-                className={errors.businessName ? "border-red-500" : ""}
-              />
-              {errors.businessName && (
-                <p className="mt-1 text-sm text-red-600">{errors.businessName.message}</p>
-              )}
-            </div>
-
-            <div>
-              <Label htmlFor="publicUrl">URL Pública</Label>
-              <Input
-                id="publicUrl"
-                type="text"
-                {...register("publicUrl")}
-                className={errors.publicUrl ? "border-red-500" : ""}
-                placeholder="meu-negocio"
-              />
-              {errors.publicUrl && (
-                <p className="mt-1 text-sm text-red-600">{errors.publicUrl.message}</p>
-              )}
-              <p className="mt-1 text-sm text-gray-500">
-                Esta URL será usada para que clientes acessem sua página de agendamento
-              </p>
-            </div>
-
-            <div>
-              <Label htmlFor="email">E-mail</Label>
-              <Input
-                id="email"
-                type="email"
-                {...register("email")}
-                className={errors.email ? "border-red-500" : ""}
-              />
-              {errors.email && (
-                <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
-              )}
-            </div>
-
-            <div>
-              <Label htmlFor="address">Endereço</Label>
-              <Textarea
-                id="address"
-                {...register("address")}
-                className={errors.address ? "border-red-500" : ""}
-                rows={3}
-                placeholder="Rua, número, bairro, cidade, estado"
-              />
-              {errors.address && (
-                <p className="mt-1 text-sm text-red-600">{errors.address.message}</p>
-              )}
-            </div>
-
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="w-full"
-            >
-              {isLoading ? "Salvando..." : "Salvar Alterações"}
-            </Button>
-          </form>
+    <div className="bg-white shadow-sm rounded-lg p-6">
+      <h2 className="text-lg font-medium text-gray-900 mb-6">
+        Informações Básicas
+      </h2>
+      
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div>
+          <Label htmlFor="name">Nome Completo</Label>
+          <Input
+            id="name"
+            type="text"
+            {...register("name")}
+            className={errors.name ? "border-red-500" : ""}
+          />
+          {errors.name && (
+            <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+          )}
         </div>
 
-        {/* Card de Alteração de Senha */}
-        <div className="bg-white shadow-sm rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-6">
-            Segurança
-          </h2>
-          
-          <div className="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center">
-            <div className="mx-auto w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-              <Lock className="w-6 h-6 text-gray-400" />
-            </div>
-            <h3 className="text-sm font-medium text-gray-900 mb-2">
-              Alteração de Senha
-            </h3>
-            <p className="text-sm text-gray-500 mb-4">
-              A funcionalidade de alteração de senha estará disponível em breve.
-            </p>
-            <Button 
-              disabled 
-              variant="outline"
-              className="cursor-not-allowed opacity-50"
-            >
-              Em desenvolvimento
-            </Button>
-          </div>
+        <div>
+          <Label htmlFor="businessName">Nome do Negócio</Label>
+          <Input
+            id="businessName"
+            type="text"
+            {...register("businessName")}
+            className={errors.businessName ? "border-red-500" : ""}
+          />
+          {errors.businessName && (
+            <p className="mt-1 text-sm text-red-600">{errors.businessName.message}</p>
+          )}
         </div>
-      </div>
+
+        <div>
+          <Label htmlFor="publicUrl">URL Pública</Label>
+          <Input
+            id="publicUrl"
+            type="text"
+            {...register("publicUrl")}
+            className={errors.publicUrl ? "border-red-500" : ""}
+            placeholder="meu-negocio"
+          />
+          {errors.publicUrl && (
+            <p className="mt-1 text-sm text-red-600">{errors.publicUrl.message}</p>
+          )}
+          <p className="mt-1 text-sm text-gray-500">
+            Esta URL será usada para que clientes acessem sua página de agendamento
+          </p>
+        </div>
+
+        <div>
+          <Label htmlFor="email">E-mail</Label>
+          <Input
+            id="email"
+            type="email"
+            {...register("email")}
+            className={errors.email ? "border-red-500" : ""}
+          />
+          {errors.email && (
+            <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+          )}
+        </div>
+
+        <div>
+          <Label htmlFor="address">Endereço</Label>
+          <Textarea
+            id="address"
+            {...register("address")}
+            className={errors.address ? "border-red-500" : ""}
+            rows={3}
+            placeholder="Rua, número, bairro, cidade, estado"
+          />
+          {errors.address && (
+            <p className="mt-1 text-sm text-red-600">{errors.address.message}</p>
+          )}
+        </div>
+
+        <Button
+          type="submit"
+          disabled={isLoading}
+          className="w-full"
+        >
+          {isLoading ? "Salvando..." : "Salvar Alterações"}
+        </Button>
+      </form>
     </div>
   );
 }
