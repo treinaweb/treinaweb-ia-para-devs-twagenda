@@ -1,6 +1,9 @@
+"use client"
+
 import { Button } from "@/components/ui/button"
 import { formatPrice, formatDuration, truncateDescription } from "@/lib/utils"
 import { Clock, DollarSign, Edit } from "lucide-react"
+import { useState } from "react"
 
 interface ServiceCardProps {
   id: number
@@ -9,15 +12,49 @@ interface ServiceCardProps {
   durationMinutes: number
   price: number
   isActive: boolean
+  onToggleActive?: (id: number, newStatus: boolean) => void
 }
 
 export function ServiceCard({
+  id,
   name,
   description,
   durationMinutes,
   price,
-  isActive
+  isActive,
+  onToggleActive
 }: ServiceCardProps) {
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleToggleActive = async () => {
+    if (isLoading) return
+
+    setIsLoading(true)
+    try {
+      const response = await fetch(`/api/services/${id}/toggle-active`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      })
+
+      if (!response.ok) {
+        throw new Error('Erro ao alterar status do serviço')
+      }
+
+      const data = await response.json()
+      
+      // Chama o callback para atualizar o estado na lista
+      if (onToggleActive) {
+        onToggleActive(id, data.isActive)
+      }
+    } catch (error) {
+      console.error('Erro ao alterar status:', error)
+      // Aqui você pode adicionar uma notificação de erro se desejar
+    } finally {
+      setIsLoading(false)
+    }
+  }
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
       <div className="flex justify-between items-start mb-4">
@@ -59,11 +96,12 @@ export function ServiceCard({
               type="checkbox"
               className="sr-only peer"
               checked={isActive}
-              readOnly
+              onChange={handleToggleActive}
+              disabled={isLoading}
             />
-            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+            <div className={`w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}></div>
             <span className="ml-3 text-sm font-medium text-gray-700">
-              {isActive ? 'Ativo' : 'Inativo'}
+              {isLoading ? 'Processando...' : (isActive ? 'Ativo' : 'Inativo')}
             </span>
           </label>
         </div>

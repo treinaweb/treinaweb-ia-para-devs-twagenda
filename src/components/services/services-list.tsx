@@ -19,6 +19,16 @@ export function ServicesList() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const handleToggleActive = (serviceId: number, newStatus: boolean) => {
+    setServices(prevServices => 
+      prevServices.map(service => 
+        service.id === serviceId 
+          ? { ...service, isActive: newStatus }
+          : service
+      )
+    )
+  }
+
   useEffect(() => {
     async function fetchServices() {
       try {
@@ -151,6 +161,7 @@ export function ServicesList() {
               durationMinutes={service.durationMinutes}
               price={service.price}
               isActive={service.isActive}
+              onToggleActive={handleToggleActive}
             />
           ))}
         </div>
