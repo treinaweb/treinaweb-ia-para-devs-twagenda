@@ -61,6 +61,7 @@ export const { handlers, signIn, signOut, auth } = (NextAuth as any)({
   },
   session: {
     strategy: "jwt",
+    maxAge: 30 * 60, // 30 minutes
   },
   callbacks: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -70,12 +71,39 @@ export const { handlers, signIn, signOut, auth } = (NextAuth as any)({
         token.businessName = user.businessName
         token.publicUrl = user.publicUrl
       }
+      
+      // Always fetch fresh data from database to ensure session is up-to-date
+      if (token.id) {
+        try {
+          const provider = await prisma.provider.findUnique({
+            where: { id: parseInt(token.id) },
+            select: {
+              name: true,
+              businessName: true,
+              publicUrl: true,
+              email: true,
+            },
+          })
+          
+          if (provider) {
+            token.name = provider.name
+            token.email = provider.email
+            token.businessName = provider.businessName
+            token.publicUrl = provider.publicUrl
+          }
+        } catch (error) {
+          console.error("Error fetching user data for token:", error)
+        }
+      }
+      
       return token
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async session({ session, token }: any) {
       if (token) {
         session.user.id = token.id as string
+        session.user.name = token.name as string
+        session.user.email = token.email as string
         session.user.businessName = token.businessName as string
         session.user.publicUrl = token.publicUrl as string
       }

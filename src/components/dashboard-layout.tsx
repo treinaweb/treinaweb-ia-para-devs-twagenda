@@ -16,6 +16,7 @@ function Navigation({ currentPath }: { currentPath?: string }) {
     { name: 'Dashboard', href: '/dashboard', current: currentPath === '/dashboard' },
     { name: 'Serviços', href: '/dashboard/services', current: currentPath === '/dashboard/services' },
     { name: 'Disponibilidade', href: '/dashboard/schedule', current: currentPath === '/dashboard/schedule' },
+    { name: 'Configurações', href: '/dashboard/config', current: currentPath === '/dashboard/config' },
   ]
 
   return (
