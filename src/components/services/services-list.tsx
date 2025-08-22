@@ -29,6 +29,16 @@ export function ServicesList() {
     )
   }
 
+  const handleServiceUpdated = (updatedService: Service) => {
+    setServices(prevServices => 
+      prevServices.map(service => 
+        service.id === updatedService.id 
+          ? updatedService
+          : service
+      )
+    )
+  }
+
   useEffect(() => {
     async function fetchServices() {
       try {
@@ -162,6 +172,7 @@ export function ServicesList() {
               price={service.price}
               isActive={service.isActive}
               onToggleActive={handleToggleActive}
+              onServiceUpdated={handleServiceUpdated}
             />
           ))}
         </div>

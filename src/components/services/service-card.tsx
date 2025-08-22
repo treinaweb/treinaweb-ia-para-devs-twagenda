@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { formatPrice, formatDuration, truncateDescription } from "@/lib/utils"
 import { Clock, DollarSign, Edit } from "lucide-react"
 import { useState } from "react"
+import { EditServiceModal } from "./edit-service-modal"
 
 interface ServiceCardProps {
   id: number
@@ -13,6 +14,16 @@ interface ServiceCardProps {
   price: number
   isActive: boolean
   onToggleActive?: (id: number, newStatus: boolean) => void
+  onServiceUpdated?: (updatedService: Service) => void
+}
+
+interface Service {
+  id: number
+  name: string
+  description: string | null
+  durationMinutes: number
+  price: number
+  isActive: boolean
 }
 
 export function ServiceCard({
@@ -22,9 +33,11 @@ export function ServiceCard({
   durationMinutes,
   price,
   isActive,
-  onToggleActive
+  onToggleActive,
+  onServiceUpdated
 }: ServiceCardProps) {
   const [isLoading, setIsLoading] = useState(false)
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
 
   const handleToggleActive = async () => {
     if (isLoading) return
@@ -55,6 +68,26 @@ export function ServiceCard({
       setIsLoading(false)
     }
   }
+
+  const handleEditClick = () => {
+    setIsEditModalOpen(true)
+  }
+
+  const handleServiceUpdated = (updatedService: Service) => {
+    if (onServiceUpdated) {
+      onServiceUpdated(updatedService)
+    }
+  }
+
+  const service: Service = {
+    id,
+    name,
+    description,
+    durationMinutes,
+    price,
+    isActive
+  }
+
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
       <div className="flex justify-between items-start mb-4">
@@ -110,11 +143,19 @@ export function ServiceCard({
           variant="outline" 
           size="sm"
           className="text-blue-600 border-blue-200 hover:bg-blue-50"
+          onClick={handleEditClick}
         >
           <Edit className="w-4 h-4 mr-1" />
           Editar
         </Button>
       </div>
+
+      <EditServiceModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        service={service}
+        onServiceUpdated={handleServiceUpdated}
+      />
     </div>
   )
 }
