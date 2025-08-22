@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { registerProviderSchema } from '@/lib/validations/provider'
-import { prisma } from '@/lib/prisma'
+import { NextRequest, NextResponse } from "next/server";
+import { registerProviderSchema } from "@/lib/validations/provider";
+import { prisma } from "@/lib/prisma";
+import { hashPassword } from "@/lib/auth/password";
 import { generateSlug, generateUniqueSlug } from '@/lib/utils'
 
 export async function POST(request: NextRequest) {
@@ -40,6 +41,9 @@ export async function POST(request: NextRequest) {
     // Gerar URL pública única
     const uniqueSlug = generateUniqueSlug(baseSlug, existingSlugs)
     
+    // Hash da senha
+    const hashedPassword = await hashPassword(validatedData.password)
+    
     // Criar o prestador de serviço
     const provider = await prisma.provider.create({
       data: {
@@ -47,6 +51,7 @@ export async function POST(request: NextRequest) {
         businessName: validatedData.businessName,
         publicUrl: uniqueSlug,
         email: validatedData.email,
+        password: hashedPassword,
         phone: validatedData.phone,
         address: validatedData.address,
       }

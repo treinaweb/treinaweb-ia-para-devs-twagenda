@@ -16,6 +16,11 @@ export const registerProviderSchema = z.object({
     .email("E-mail deve ter um formato válido")
     .max(255, "E-mail deve ter no máximo 255 caracteres"),
   
+  password: z
+    .string()
+    .min(6, "Senha deve ter pelo menos 6 caracteres")
+    .max(100, "Senha deve ter no máximo 100 caracteres"),
+  
   phone: z
     .string()
     .min(1, "Telefone é obrigatório")

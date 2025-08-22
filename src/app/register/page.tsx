@@ -28,6 +28,7 @@ export default function RegisterPage() {
       name: "",
       businessName: "",
       email: "",
+      password: "",
       phone: "",
       address: "",
     },
@@ -129,6 +130,24 @@ export default function RegisterPage() {
                     <Input
                       type="email"
                       placeholder="seu@email.com"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Senha</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="password"
+                      placeholder="••••••••"
                       {...field}
                     />
                   </FormControl>
