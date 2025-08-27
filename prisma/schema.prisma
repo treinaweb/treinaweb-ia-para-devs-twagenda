@@ -59,8 +59,6 @@ model Schedule {
   providerId Int      @map("provider_id")
   provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
 
-  appointments Appointment[]
-
   @@map("schedules")
 }
 
@@ -76,13 +74,11 @@ model Appointment {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  providerId Int  @map("provider_id")
-  serviceId  Int  @map("service_id")
-  scheduleId Int? @map("schedule_id")
+  providerId Int @map("provider_id")
+  serviceId  Int @map("service_id")
 
-  provider Provider  @relation(fields: [providerId], references: [id], onDelete: Cascade)
-  service  Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
-  schedule Schedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  provider Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  service  Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
 
   @@map("appointments")
 }

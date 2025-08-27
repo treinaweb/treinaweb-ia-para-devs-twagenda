@@ -3,10 +3,10 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { publicUrl: string } }
+  { params }: { params: Promise<{ publicUrl: string }> }
 ) {
   try {
-    const { publicUrl } = params
+    const { publicUrl } = await params
 
     if (!publicUrl || publicUrl.trim() === '') {
       return NextResponse.json(

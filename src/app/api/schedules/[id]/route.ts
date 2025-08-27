@@ -155,21 +155,6 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       )
     }
 
-    // Verificar se existem agendamentos vinculados a esta disponibilidade
-    const appointmentsCount = await prisma.appointment.count({
-      where: {
-        scheduleId: scheduleId,
-        status: 'scheduled' // Apenas agendamentos ativos
-      }
-    })
-
-    if (appointmentsCount > 0) {
-      return NextResponse.json(
-        { error: "Não é possível excluir uma disponibilidade que possui agendamentos ativos" },
-        { status: 400 }
-      )
-    }
-
     await prisma.schedule.delete({
       where: { id: scheduleId }
     })

@@ -1,8 +1,9 @@
 "use client"
 
 import { formatPrice, formatDuration, truncateDescription } from "@/lib/utils"
-import { Clock, DollarSign } from "lucide-react"
+import { Clock, DollarSign, Calendar } from "lucide-react"
 import { PublicService } from "@/types/provider"
+import { useRouter, useParams } from "next/navigation"
 
 interface PublicServiceCardProps {
   service: PublicService
@@ -10,12 +11,20 @@ interface PublicServiceCardProps {
 
 export function PublicServiceCard({ service }: PublicServiceCardProps) {
   const { name, description, durationMinutes, price } = service
+  const router = useRouter()
+  const params = useParams()
+
+  const handleAppointmentClick = () => {
+    const publicUrl = params?.publicUrl
+    router.push(`/business/${publicUrl}/services/${service.id}/appointment`)
+  }
 
   return (
     <div 
-      className="border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow"
+      className="border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
       itemScope
       itemType="https://schema.org/Service"
+      onClick={handleAppointmentClick}
     >
       <div className="flex flex-col space-y-3">
         <h3 
@@ -54,6 +63,11 @@ export function PublicServiceCard({ service }: PublicServiceCardProps) {
                 </span>
               </span>
             </div>
+          </div>
+          
+          <div className="flex items-center space-x-1 text-blue-600">
+            <Calendar className="w-4 h-4" />
+            <span className="text-sm font-medium">Agendar</span>
           </div>
         </div>
       </div>
