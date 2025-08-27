@@ -164,6 +164,80 @@ async function main() {
     console.log('Horários já existem para este provider')
   }
 
+  // Verificar se já existem agendamentos para este provider
+  const existingAppointments = await prisma.appointment.findMany({
+    where: { providerId: testProvider.id }
+  })
+
+  if (existingAppointments.length === 0) {
+    // Buscar os serviços criados
+    const services = await prisma.service.findMany({
+      where: { providerId: testProvider.id }
+    })
+
+    if (services.length > 0) {
+      // Criar alguns agendamentos de exemplo
+      const today = new Date()
+      const tomorrow = new Date(today)
+      tomorrow.setDate(today.getDate() + 1)
+
+      const yesterday = new Date(today)
+      yesterday.setDate(today.getDate() - 1)
+
+      const appointments = await prisma.appointment.createMany({
+        data: [
+          {
+            date: today,
+            time: '10:00',
+            status: 'scheduled',
+            clientName: 'Maria Silva',
+            clientEmail: 'maria@example.com',
+            clientPhone: '(11) 99999-1111',
+            notes: 'Cliente prefere corte mais conservador',
+            providerId: testProvider.id,
+            serviceId: services[0].id,
+          },
+          {
+            date: tomorrow,
+            time: '14:30',
+            status: 'scheduled',
+            clientName: 'Carlos Santos',
+            clientEmail: 'carlos@example.com',
+            clientPhone: '(11) 99999-2222',
+            notes: null,
+            providerId: testProvider.id,
+            serviceId: services[1] ? services[1].id : services[0].id,
+          },
+          {
+            date: yesterday,
+            time: '16:00',
+            status: 'completed',
+            clientName: 'Ana Costa',
+            clientEmail: 'ana@example.com',
+            clientPhone: '(11) 99999-3333',
+            notes: 'Cliente muito satisfeita com o resultado',
+            providerId: testProvider.id,
+            serviceId: services[0].id,
+          },
+          {
+            date: yesterday,
+            time: '09:30',
+            status: 'no_show',
+            clientName: 'Pedro Oliveira',
+            clientEmail: 'pedro@example.com',
+            clientPhone: '(11) 99999-4444',
+            notes: null,
+            providerId: testProvider.id,
+            serviceId: services[1] ? services[1].id : services[0].id,
+          },
+        ]
+      })
+      console.log('Agendamentos de exemplo criados:', appointments)
+    }
+  } else {
+    console.log('Agendamentos já existem para este provider')
+  }
+
   console.log('Seed finalizado!')
 }
 
